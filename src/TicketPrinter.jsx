@@ -11,6 +11,13 @@ function parseDim(value) {
   return w > 0 && h > 0 ? { w: w + UNIT, h: h + UNIT } : null;
 }
 
+// nom de la boutique : petit, réduit s'il est long
+function shopSize(size, name) {
+  const w = parseFloat(size.w);
+  const h = parseFloat(size.h);
+  return Math.min(h * 0.14, (w * 1.5) / Math.max(name.length, 1)) + UNIT;
+}
+
 // plus grande taille de police qui tient dans le ticket
 function fitText(el) {
   let lo = 1, hi = 400, best = 1;
@@ -29,10 +36,12 @@ function fitText(el) {
 
 export default function TicketPrinter() {
   const [dim, setDim] = useState('40*20');
+  const [shop, setShop] = useState('Boutique de princesse');
   const [text, setText] = useState('');
   const [size, setSize] = useState(() => parseDim('40*20'));
   const ticketRef = useRef(null);
   const holderRef = useRef(null);
+  const bodyRef = useRef(null);
   const fontRef = useRef(12);
   const valid = parseDim(dim) !== null;
 
@@ -46,8 +55,8 @@ export default function TicketPrinter() {
     const update = () => {
       const t = ticketRef.current;
       const holder = holderRef.current;
-      fontRef.current = fitText(t);
-      const maxW = Math.min(window.innerWidth - 80, 480);
+      fontRef.current = fitText(bodyRef.current);
+      const maxW = holder.parentElement.clientWidth - 42; // largeur de la zone d'aperçu
       const s = Math.min(maxW / t.offsetWidth, 360 / t.offsetHeight, 4);
       t.style.transform = `scale(${s})`;
       holder.style.width = t.offsetWidth * s + 'px';
@@ -56,7 +65,7 @@ export default function TicketPrinter() {
     update();
     window.addEventListener('resize', update);
     return () => window.removeEventListener('resize', update);
-  }, [size, text]);
+  }, [size, text, shop]);
 
   // impression dans une iframe isolée : seul le ticket est imprimé
   const print = () => {
@@ -70,10 +79,13 @@ export default function TicketPrinter() {
     doc.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><style>
       @page{size:${w} ${h};margin:0}
       html,body{margin:0;padding:0;background:#fff}
-      #t{width:${w};height:${h};box-sizing:border-box;padding:1mm;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center;white-space:pre-wrap;color:#000;font:700 ${fontRef.current}px/1.15 Arial,Helvetica,sans-serif}
-    </style></head><body><div id="t"></div></body></html>`);
+      #t{width:${w};height:${h};box-sizing:border-box;padding:1mm;overflow:hidden;display:flex;flex-direction:column;text-align:center;color:#000;font-family:Arial,Helvetica,sans-serif;font-weight:700}
+      #s{line-height:1.2;white-space:nowrap;overflow:hidden;font-size:${shopSize(size, shop)}}
+      #b{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;white-space:pre-wrap;font-size:${fontRef.current}px;line-height:1.15}
+    </style></head><body><div id="t">${shop ? '<div id="s"></div>' : ''}<div id="b"></div></div></body></html>`);
     doc.close();
-    doc.getElementById('t').textContent = text;
+    if (shop) doc.getElementById('s').textContent = shop;
+    doc.getElementById('b').textContent = text;
 
     setTimeout(() => {
       frame.contentWindow.focus();
@@ -86,6 +98,7 @@ export default function TicketPrinter() {
     <div className="tk">
       <main className="wrap">
         <header>
+          <img src="./favicon.svg" alt="" width="44" height="44" />
           <div>
             <h1>Impression de ticket</h1>
             <p>Saisissez la dimension et le texte, puis imprimez.</p>
@@ -96,6 +109,10 @@ export default function TicketPrinter() {
           <label>
             <span>Dimension du papier <small>— en mm, largeur*hauteur</small></span>
             <input value={dim} onChange={onDimChange} autoComplete="off" />
+          </label>
+          <label>
+            Nom de la boutique
+            <input value={shop} onChange={(e) => setShop(e.target.value)} placeholder="Nom de la boutique" autoComplete="off" />
           </label>
           <label>
             Texte du ticket
@@ -109,7 +126,10 @@ export default function TicketPrinter() {
           <div className="preview-title">Aperçu</div>
           <div className="stage">
             <div id="holder" ref={holderRef}>
-              <div id="ticket" ref={ticketRef} style={{ width: size.w, height: size.h }}>{text}</div>
+              <div id="ticket" ref={ticketRef} style={{ width: size.w, height: size.h }}>
+                {shop && <div className="shop" style={{ fontSize: shopSize(size, shop) }}>{shop}</div>}
+                <div className="body" ref={bodyRef}>{text}</div>
+              </div>
             </div>
           </div>
         </section>

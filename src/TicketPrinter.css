@@ -26,3 +26,14 @@
 .tk #holder{position:relative;filter:drop-shadow(0 6px 14px rgba(0,0,0,.2))}
 .tk #ticket{position:absolute;top:0;left:0;transform-origin:top left;background:#fff;color:#000;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;line-height:1.15;word-break:normal;overflow-wrap:normal;white-space:pre-wrap;font-family:Arial,Helvetica,sans-serif;font-weight:700;padding:1mm}
 .tk button:disabled{opacity:.5;cursor:not-allowed}
+
+/* grand écran : formulaire à gauche, aperçu à droite */
+@media (min-width:900px){
+  .tk .wrap{max-width:1100px;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
+  .tk header{grid-column:1/-1}
+  .tk .preview{grid-template-rows:auto 1fr}
+}
+
+.tk #ticket{flex-direction:column;align-items:stretch}
+.tk #ticket .shop{line-height:1.2;white-space:nowrap;overflow:hidden}
+.tk #ticket .body{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
