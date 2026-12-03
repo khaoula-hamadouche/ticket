@@ -1,0 +1,12 @@
+Développement (Node.js 18 ou plus) :
+  npm install
+  npm run dev
+
+Mise en ligne sur un serveur web :
+  npm run build
+  puis copier le contenu du dossier dist/ dans le dossier du site (ex. ticket/).
+
+Le dossier dist/ fourni est déjà compilé : il peut être copié directement,
+sans Node.js. L'ouvrir via le serveur web (http://localhost/...), pas par double-clic.
+
+À l'impression : décocher "En-têtes et pieds de page", Marges "Aucune".
