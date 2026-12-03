@@ -36,7 +36,7 @@ function fitText(el) {
 
 export default function TicketPrinter() {
   const [dim, setDim] = useState('40*20');
-  const [shop, setShop] = useState('Boutique De Princesse');
+  const [shop, setShop] = useState('');
   const [text, setText] = useState('');
   const [size, setSize] = useState(() => parseDim('40*20'));
   const ticketRef = useRef(null);
@@ -111,8 +111,8 @@ export default function TicketPrinter() {
             <input value={dim} onChange={onDimChange} autoComplete="off" />
           </label>
           <label>
-            Nom de la boutique
-            <input value={shop} onChange={(e) => setShop(e.target.value)} placeholder="Nom de la boutique" autoComplete="off" />
+            Nom de produit
+            <input value={shop} onChange={(e) => setShop(e.target.value)} placeholder="Nom de produit" autoComplete="off" />
           </label>
           <label>
             Texte du ticket
